@@ -79,6 +79,52 @@ app.post('/api/posts/:id/comments', auth, async (req, res) => {
   post ? res.json(post) : fail(res, 'Post not found', 404);
 });
 
+// Edit or delete your own post
+const ownPost = async (req, res) => {
+  const post = await Post.findById(req.params.id);
+  if (!post) return fail(res, 'Post not found', 404);
+  if (String(post.author) !== req.user.id) return fail(res, 'You can only change your own post', 403);
+  return post;
+};
+
+app.patch('/api/posts/:id', auth, async (req, res) => {
+  const post = await ownPost(req, res);
+  if (!post?.save) return;
+  const text = str(req.body?.text);
+  if (!text && !post.image) return fail(res, 'A post without an image needs text');
+  post.set({ text, edited: true });
+  res.json(await post.save());
+});
+
+app.delete('/api/posts/:id', auth, async (req, res) => {
+  const post = await ownPost(req, res);
+  if (!post?.save) return;
+  await post.deleteOne();
+  res.json({ ok: true });
+});
+
+// Edit your comment; delete your comment or any comment on your post
+app.patch('/api/posts/:id/comments/:cid', auth, async (req, res) => {
+  const post = await Post.findById(req.params.id);
+  const comment = post?.comments.id(req.params.cid);
+  if (!comment) return fail(res, 'Comment not found', 404);
+  if (comment.username !== req.user.username) return fail(res, 'Not your comment', 403);
+  const text = str(req.body?.text);
+  if (!text || text.length > 300) return fail(res, 'Comment must be 1 to 300 characters');
+  comment.set({ text, edited: true });
+  res.json(await post.save());
+});
+
+app.delete('/api/posts/:id/comments/:cid', auth, async (req, res) => {
+  const post = await Post.findById(req.params.id);
+  const comment = post?.comments.id(req.params.cid);
+  if (!comment) return fail(res, 'Comment not found', 404);
+  if (comment.username !== req.user.username && String(post.author) !== req.user.id)
+    return fail(res, 'You cannot delete this comment', 403);
+  comment.deleteOne();
+  res.json(await post.save());
+});
+
 app.use((err, req, res, next) => {
   console.error(err);
   fail(res, err.status === 413 ? 'Image is too large' : 'Something went wrong', err.status || 500);

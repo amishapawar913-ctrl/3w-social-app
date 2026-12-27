@@ -28,13 +28,17 @@ export default function CreatePost({ onCreated }) {
 
   return (
     <form className="card" onSubmit={submit}>
-      <h2>Create post</h2>
+      <h2>New post</h2>
       <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="What's on your mind?" maxLength="1000" />
       {image && <><img src={image} alt="Selected" /><button type="button" className="link" onClick={reset}>Remove image</button></>}
       {error && <p className="error">{error}</p>}
       <div className="row">
-        <input ref={fileRef} type="file" accept="image/*" onChange={pick} aria-label="Add image" />
-        <button className="primary" disabled={busy || (!text.trim() && !image)}>{busy ? 'Posting…' : 'Post'}</button>
+        <label className="pick">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="9" cy="9" r="2" /><path d="M21 16l-5-5L5 21" /></svg>
+          {image ? 'Change photo' : 'Add photo'}
+          <input ref={fileRef} type="file" accept="image/*" onChange={pick} />
+        </label>
+        <button className="primary" disabled={busy || (!text.trim() && !image)}>{busy ? 'Sharing…' : 'Share'}</button>
       </div>
     </form>
   );

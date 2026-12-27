@@ -10,6 +10,7 @@ export default function App() {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [only, setOnly] = useState(''); // story filter
 
   const load = async (before) => {
     setLoading(true); setError('');
@@ -27,7 +28,7 @@ export default function App() {
     localStorage.setItem('username', username);
     setUser(username);
   };
-  const logout = () => { localStorage.clear(); setUser(null); setPosts([]); };
+  const logout = () => { localStorage.clear(); setUser(null); setPosts([]); setOnly(''); };
   const replace = (post) => setPosts((old) => old.map((p) => (p._id === post._id ? post : p)));
 
   if (!user) return <Auth onLogin={login} />;
@@ -35,9 +36,16 @@ export default function App() {
     <>
       <header><h1>Social</h1><span>{user}</span><button onClick={logout}>Log out</button></header>
       <main>
+        <nav className="stories" aria-label="Filter by user">
+          {['', ...new Set(posts.map((p) => p.username))].map((name) => (
+            <button key={name} className={only === name ? 'story on' : 'story'} onClick={() => setOnly(name)}>
+              <span>{name ? name[0].toUpperCase() : '★'}</span>{name || 'All'}
+            </button>
+          ))}
+        </nav>
         <CreatePost onCreated={(p) => setPosts((old) => [p, ...old])} />
         {error && <p className="error">{error} <button onClick={() => load()}>Retry</button></p>}
-        {posts.map((p) => <PostCard key={p._id} post={p} user={user} onChange={replace} onExpired={logout} />)}
+        {posts.filter((p) => !only || p.username === only).map((p) => <PostCard key={p._id} post={p} user={user} onChange={replace} onRemove={(id) => setPosts((old) => old.filter((x) => x._id !== id))} onExpired={logout} />)}
         {loading && <p className="note">Loading posts…</p>}
         {!loading && !error && !posts.length && <p className="note">No posts yet. Write the first one.</p>}
         {hasMore && !loading && <button className="more" onClick={() => load(posts.at(-1)._id)}>Load more</button>}

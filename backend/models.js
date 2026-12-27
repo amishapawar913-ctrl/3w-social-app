@@ -14,6 +14,7 @@ export const Post = model('Post', new Schema({
   username: { type: String, required: true },
   text: { type: String, default: '', maxlength: 1000 },
   image: { type: String, default: '' }, // compressed data URL
+  edited: Boolean,
   likes: [String], // usernames of people who liked
-  comments: [{ username: String, text: { type: String, maxlength: 300 }, createdAt: { type: Date, default: Date.now } }]
+  comments: [{ username: String, text: { type: String, maxlength: 300 }, edited: Boolean, createdAt: { type: Date, default: Date.now } }]
 }, { timestamps: true }));

@@ -15,7 +15,8 @@ Copy each `.env.example` to `.env` and fill it in.
     cd frontend && npm install && npm run dev
 
 ## Live links
-- Frontend: add link
-- Backend: add link
-
+## Live links
+- Frontend: https://3w-social-app-ashen.vercel.app/
+- Backend: https://threew-social-app-vl4i.onrender.com/api/posts
+- 
 Images are compressed in the browser and stored in the post document.
